@@ -1,0 +1,8 @@
+Metadata-Version: 2.1
+Name: realsense-pkg
+Version: 0.0.0
+Summary: TODO: Package description
+Maintainer: student
+Maintainer-email: zayed.mohamed@postgrad.manchester.ac.uk
+License: TODO: License declaration
+Provides-Extra: test

@@ -1,0 +1,2 @@
+[console_scripts]
+realsense_node = realsense_pkg.realsense_node:main

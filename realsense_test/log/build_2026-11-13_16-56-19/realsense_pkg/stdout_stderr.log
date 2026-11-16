@@ -1,0 +1,35 @@
+running egg_info
+creating ../../build/realsense_pkg/realsense_pkg.egg-info
+writing ../../build/realsense_pkg/realsense_pkg.egg-info/PKG-INFO
+writing dependency_links to ../../build/realsense_pkg/realsense_pkg.egg-info/dependency_links.txt
+writing entry points to ../../build/realsense_pkg/realsense_pkg.egg-info/entry_points.txt
+writing requirements to ../../build/realsense_pkg/realsense_pkg.egg-info/requires.txt
+writing top-level names to ../../build/realsense_pkg/realsense_pkg.egg-info/top_level.txt
+writing manifest file '../../build/realsense_pkg/realsense_pkg.egg-info/SOURCES.txt'
+reading manifest file '../../build/realsense_pkg/realsense_pkg.egg-info/SOURCES.txt'
+writing manifest file '../../build/realsense_pkg/realsense_pkg.egg-info/SOURCES.txt'
+running build
+running build_py
+creating /home/student/realsense_test/build/realsense_pkg/build
+creating /home/student/realsense_test/build/realsense_pkg/build/lib
+creating /home/student/realsense_test/build/realsense_pkg/build/lib/realsense_pkg
+copying realsense_pkg/realsense_node.py -> /home/student/realsense_test/build/realsense_pkg/build/lib/realsense_pkg
+copying realsense_pkg/__init__.py -> /home/student/realsense_test/build/realsense_pkg/build/lib/realsense_pkg
+running install
+running install_lib
+creating /home/student/realsense_test/install/realsense_pkg/lib/python3.12/site-packages/realsense_pkg
+copying /home/student/realsense_test/build/realsense_pkg/build/lib/realsense_pkg/realsense_node.py -> /home/student/realsense_test/install/realsense_pkg/lib/python3.12/site-packages/realsense_pkg
+copying /home/student/realsense_test/build/realsense_pkg/build/lib/realsense_pkg/__init__.py -> /home/student/realsense_test/install/realsense_pkg/lib/python3.12/site-packages/realsense_pkg
+byte-compiling /home/student/realsense_test/install/realsense_pkg/lib/python3.12/site-packages/realsense_pkg/realsense_node.py to realsense_node.cpython-312.pyc
+byte-compiling /home/student/realsense_test/install/realsense_pkg/lib/python3.12/site-packages/realsense_pkg/__init__.py to __init__.cpython-312.pyc
+running install_data
+creating /home/student/realsense_test/install/realsense_pkg/share/ament_index
+creating /home/student/realsense_test/install/realsense_pkg/share/ament_index/resource_index
+creating /home/student/realsense_test/install/realsense_pkg/share/ament_index/resource_index/packages
+copying resource/realsense_pkg -> /home/student/realsense_test/install/realsense_pkg/share/ament_index/resource_index/packages
+copying package.xml -> /home/student/realsense_test/install/realsense_pkg/share/realsense_pkg
+running install_egg_info
+Copying ../../build/realsense_pkg/realsense_pkg.egg-info to /home/student/realsense_test/install/realsense_pkg/lib/python3.12/site-packages/realsense_pkg-0.0.0-py3.12.egg-info
+running install_scripts
+Installing realsense_node script to /home/student/realsense_test/install/realsense_pkg/lib/realsense_pkg
+writing list of installed files to '/home/student/realsense_test/build/realsense_pkg/install.log'
