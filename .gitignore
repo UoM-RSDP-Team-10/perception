@@ -1,0 +1,23 @@
+# ROS 2 generated files
+build/
+install/
+log/
+
+# Python generated files
+__pycache__/
+*.pyc
+*.egg-info
+
+# ROS bag recordings
+*.db3
+*.mcap
+rosbags/
+
+# Editor files
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.log
+*~
