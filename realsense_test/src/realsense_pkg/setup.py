@@ -24,7 +24,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'realsense_node = realsense_pkg.realsense_node:main'
+            'realsense_node = realsense_pkg.realsense_node:main',
+            'harris_corner_node = realsense_pkg.harris_corner_node:main',
         ],
     },
 )
