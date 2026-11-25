@@ -26,6 +26,7 @@ setup(
         'console_scripts': [
             'realsense_node = realsense_pkg.realsense_node:main',
             'harris_corner_node = realsense_pkg.harris_corner_node:main',
+            'harris_platform_calibration = realsense_pkg.harris_platform_calibration:main',
         ],
     },
 )
