@@ -13,14 +13,16 @@ To change from intel realsense camera source to laptop camera:
 First install laptop camera pkg on in your terminal : 
 sudo apt update
 sudo apt install ros-jazzy-usb-cam
+sudo apt install ros-jazzy-camera-calibration
 
 change the parameters from :
+
         self.declare_parameter('color_topic', '/camera/camera/color/image_raw')
         self.declare_parameter('depth_topic', '/camera/camera/aligned_depth_to_color/image_raw')
         self.declare_parameter('info_topic', '/camera/camera/color/camera_info')
         
 To this : 
-1.      self.declare_parameter('color_topic', '/image_raw')
+        self.declare_parameter('color_topic', '/image_raw')
         self.declare_parameter('depth_topic', '/camera/camera/aligned_depth_to_color/image_raw')
         self.declare_parameter('info_topic', '/camera_info')
 Then on one terminal run : 
