@@ -4,7 +4,6 @@ import cv2
 from collections import deque
 import numpy as np
 import rclpy
-from cv_bridge import CvBridge
 from rclpy.node import Node
 from sensor_msgs.msg import CameraInfo, Image
 
@@ -12,6 +11,35 @@ from sensor_msgs.msg import CameraInfo, Image
 KERNEL = np.ones((3, 3), np.uint8)
 MAX_VISIBLE_CORNERS = 7
 MAX_REGION_SIDE = 88
+
+def decode_image(msg, bgr=False):
+    """Decode ROS Image without cv_bridge's compiled NumPy interface."""
+    formats = {'bgr8': (np.uint8, 3), 'rgb8': (np.uint8, 3),
+               'bgra8': (np.uint8, 4), 'rgba8': (np.uint8, 4),
+               'mono8': (np.uint8, 1), '8UC1': (np.uint8, 1),
+               '16UC1': (np.uint16, 1), '32FC1': (np.float32, 1)}
+    if msg.encoding not in formats:
+        raise ValueError(f'Unsupported image encoding: {msg.encoding}')
+    dtype, channels = formats[msg.encoding]
+    dtype = np.dtype(dtype).newbyteorder('>' if msg.is_bigendian else '<')
+    width_bytes = msg.width * channels * dtype.itemsize
+    if msg.step < width_bytes:
+        raise ValueError('Invalid image row stride')
+    rows = np.frombuffer(bytes(msg.data), dtype=np.uint8).reshape(msg.height, msg.step)
+    shape = (msg.height, msg.width) if channels == 1 else (msg.height, msg.width, channels)
+    image = rows[:, :width_bytes].copy().view(dtype).reshape(shape)
+    image = image.astype(dtype.newbyteorder('='), copy=False)
+    if not bgr:
+        return image
+    if msg.encoding == 'bgr8':
+        return image
+    conversions = {'rgb8': cv2.COLOR_RGB2BGR, 'bgra8': cv2.COLOR_BGRA2BGR,
+                   'rgba8': cv2.COLOR_RGBA2BGR, 'mono8': cv2.COLOR_GRAY2BGR,
+                   '8UC1': cv2.COLOR_GRAY2BGR}
+    if msg.encoding not in conversions:
+        raise ValueError(f'Not a supported colour encoding: {msg.encoding}')
+    return cv2.cvtColor(image, conversions[msg.encoding])
+
 
 def _add_image_corners(region, silhouette, near_vertices, points, distance):
     # Intensity can reveal a face junction or a weak silhouette vertex.
@@ -45,14 +73,13 @@ class CubePoseNode(Node):
 
     def __init__(self):
         super().__init__('cube_pose_node')
-        self.bridge = CvBridge()
         self.declare_parameter('color_topic', '/image_raw')
         self.declare_parameter('depth_topic', '/camera/camera/aligned_depth_to_color/image_raw')
         self.declare_parameter('info_topic', '/camera_info')
-        self.declare_parameter('camera_down_tilt_deg', 15.0)
+        self.declare_parameter('camera_down_tilt_deg', 0.0)
         self.declare_parameter('max_stamp_difference_sec', 0.12)
         self.declare_parameter('min_contour_area', 450.0)
-        self.declare_parameter('roi_bottom_fraction', 0.85)
+        self.declare_parameter('roi_bottom_fraction', 1.0)
         self.declare_parameter('yaw_smoothing_frames', 8)
         self.declare_parameter('min_depth_m', 0.18)
         self.declare_parameter('max_depth_m', 3.0)
@@ -85,7 +112,7 @@ class CubePoseNode(Node):
         self.create_subscription(Image, self.get_parameter('depth_topic').value, self.depth_cb, 10)
         self.create_subscription(CameraInfo, self.get_parameter('info_topic').value, self.info_cb, 10)
         self.create_subscription(Image, self.get_parameter('color_topic').value, self.color_cb, 10)
-        self.get_logger().info('Cube pose node running; aligned depth required.')
+        self.get_logger().info('Cube pose node running; aligned depth required only for 3D estimates.')
 
     @staticmethod
     def stamp(msg):
@@ -96,7 +123,7 @@ class CubePoseNode(Node):
 
     def depth_cb(self, msg):
         try:
-            raw = self.bridge.imgmsg_to_cv2(msg, desired_encoding='passthrough')
+            raw = decode_image(msg)
             if msg.encoding == '16UC1':
                 self.depth = raw.astype(np.float32) * 0.001
             elif msg.encoding == '32FC1':
@@ -251,8 +278,8 @@ class CubePoseNode(Node):
         pixels = np.asarray(pixels, dtype=np.int32)
         cv2.polylines(frame, [pixels], True, (0, 255, 255), 2)
         for label, (u, v) in zip('ABCD', pixels):
-            cv2.circle(frame, (u, v), 5, (0, 0, 255), -1)
-            cv2.putText(frame, label, (u + 5, v - 5),
+            cv2.circle(frame, (int(u), int(v)), 5, (0, 0, 255), -1)
+            cv2.putText(frame, label, (int(u) + 5, int(v) - 5),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
 
     def detect_harris_corners(self, frame, contour):
@@ -277,7 +304,7 @@ class CubePoseNode(Node):
         distance = max(4, round(0.12*min(w,h)*scale))
         candidates = np.zeros_like(silhouette)
         for vertex in vertices.reshape(-1,2):
-            cv2.circle(candidates, tuple(vertex), max(4,min(10,distance)), 255, -1)
+            cv2.circle(candidates, tuple(map(int, vertex)), max(4,min(10,distance)), 255, -1)
         candidates[:2] = candidates[-2:] = 0
         candidates[:, :2] = candidates[:, -2:] = 0
         outline = cv2.goodFeaturesToTrack(cv2.GaussianBlur(silhouette,(3,3),0),
@@ -381,7 +408,7 @@ class CubePoseNode(Node):
 
     def color_cb(self, msg):
         try:
-            frame = self.bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
+            frame = decode_image(msg, bgr=True)
         except Exception as exc:
             self.get_logger().warn(f'Colour conversion failed: {exc}', throttle_duration_sec=5.0)
             return
@@ -423,7 +450,12 @@ class CubePoseNode(Node):
                 cv2.circle(frame, (cx, cy), 4, color, -1)
                 label = name
                 if depth is None:
-                    details = ['Depth unavailable (aligned stream/timestamps)']
+                    details = ['Depth unavailable: 3D yaw disabled']
+                    if mode in ('harris', 'compare', 'auto'):
+                        pixels = self.detect_harris_corners(raw_frame, contour)
+                        for u, v in pixels:
+                            cv2.circle(frame, (int(u), int(v)), 4, (255, 255, 255), 2)
+                        details.append(f'Harris corners: {len(pixels)}')
                 else:
                     points, z = self.extract_points(contour, depth)
                     kind = self.rough_class(contour, depth)

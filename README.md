@@ -26,6 +26,6 @@ To this :
         self.declare_parameter('depth_topic', '/camera/camera/aligned_depth_to_color/image_raw')
         self.declare_parameter('info_topic', '/camera_info')
 Then on one terminal run : 
-ros2 run usb_cam usb_cam_node_exe --ros-args -p video_device:=/dev/video0
+ros2 run usb_cam usb_cam_node_exe --ros-args -p video_device:=/dev/video0 -p pixel_format:=yuyv2rgb
 
 The other terminal run the edited perception_node 
