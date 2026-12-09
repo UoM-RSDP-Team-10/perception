@@ -77,9 +77,9 @@ class CubePoseNode(Node):
         self.depth_stamp = None
         self.depth_encoding = None
         self.colors = {
-            'BLUE': ((90, 50, 35), (135, 255, 255), (255, 0, 0)),
+            'BLUE': ((105, 130, 40), (135, 255, 255), (255, 0, 0)),,
             'YELLOW': ((20, 80, 80), (35, 255, 255), (0, 255, 255)),
-            'GREEN': ((36, 50, 40), (85, 255, 255), (0, 255, 0)),
+            'GREEN': ((45, 85, 25), (85, 255, 255), (0, 255, 0)),,
         }
         self.kernel = np.ones((5, 5), np.uint8)
         self.create_subscription(Image, self.get_parameter('depth_topic').value, self.depth_cb, 10)
