@@ -169,6 +169,26 @@ Read a current pose with:
 ros2 topic echo /harris_corner_node/blue_grasp_pose --once
 ```
 
+### Block orientation for other ROS 2 nodes
+
+With `auto_platform:=true` or a calibrated `grasp_frame`, subscribe to
+`/harris_corner_node/{yellow,blue,green}_orientation` for the orientation
+of the corresponding block as `geometry_msgs/msg/QuaternionStamped`.
+The same detection publishes the orientation and the grasp pose, with
+identical camera timestamps and frame IDs. The quaternion describes rotation
+about the platform's +Z axis. It represents the calibrated block yaw,
+which is equivalent modulo 90 degrees for a square. Use the frame ID in
+the message when transforming the orientation to another frame.
+
+The node publishes a new message only when it accepts a grasp pose for
+that colour. Webcam and image-only modes provide pixel corners and the
+image preview.
+
+```bash
+ros2 topic info /harris_corner_node/blue_orientation
+ros2 topic echo /harris_corner_node/blue_orientation --once
+```
+
 ### Preview and frame rate
 
 Automatic mode tracks corners across frames. New corners need repeated
