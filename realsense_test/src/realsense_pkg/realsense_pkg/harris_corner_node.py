@@ -7,7 +7,7 @@ from time import monotonic
 
 import cv2
 from cv_bridge import CvBridge, CvBridgeError
-from geometry_msgs.msg import PointStamped, PoseStamped, TransformStamped
+from geometry_msgs.msg import PointStamped, PoseStamped, QuaternionStamped, TransformStamped
 import numpy as np
 import rclpy
 from rclpy.clock import Clock, ClockType
@@ -26,7 +26,7 @@ from .harris_corners import COLOUR_RANGES, detect_blocks
 
 
 class HarrisCornerNode(Node):
-    """Publish the visible corners of each colour in image-pixel coordinates."""
+    """Publish image corners and, when calibrated, block poses and orientations."""
 
     def __init__(self):
         """Read detection parameters and connect the ROS topics."""
@@ -126,6 +126,10 @@ class HarrisCornerNode(Node):
         self.grasp_publishers = {
             colour: self.create_publisher(PoseStamped, f'~/{colour}_grasp_pose', 1)
             for colour in COLOUR_RANGES if self.grasp_frame
+        }
+        self.orientation_publishers = {
+            colour: self.create_publisher(QuaternionStamped, f'~/{colour}_orientation', 1)
+            for colour in self.grasp_publishers
         }
         if input_source == 'webcam':
             self._start_webcam()
@@ -452,7 +456,13 @@ class HarrisCornerNode(Node):
         pose.pose.position.x, pose.pose.position.y, pose.pose.position.z = estimate.centre
         pose.pose.orientation.z = sin(estimate.yaw / 2)
         pose.pose.orientation.w = cos(estimate.yaw / 2)
+
+        orientation = QuaternionStamped()
+        orientation.header = pose.header
+        orientation.quaternion = pose.pose.orientation
+
         self.grasp_publishers[colour].publish(pose)
+        self.orientation_publishers[colour].publish(orientation)
 
     def destroy_node(self):
         """Release the webcam and destroy the ROS node."""
